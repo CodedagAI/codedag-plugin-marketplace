@@ -17,7 +17,7 @@ The command is `cdg`; the full command name `codedag` is equivalent.
 
 <!-- codedag-compat:begin -->
 - Minimum CodeDAG CLI version: `0.1.0`
-- Verified CodeDAG CLI version: `0.1.0`
+- Verified CodeDAG CLI version: `0.1.1`
 <!-- codedag-compat:end -->
 
 Use this guide as written without checking the version first; deal with the version only in these cases:
@@ -74,7 +74,7 @@ The user decides the following two things, and the answers affect the workflow's
 
 ### Split the work into tasks
 
-Here is an example:
+Here is an example for a user asking to implement JSON output for `dag ls` with TDD:
 
 ```yaml
 tasks:
@@ -84,7 +84,7 @@ tasks:
     mode: auto
     prompt: |
       Read the requirements document `docs/requirements/dag-ls-json-output.md`.
-      Before writing the plan, read all related code, the existing command implementation, tests, design documents, and historical context, and research the topic thoroughly.
+      Cover what needs to change in the existing `dag ls` implementation and how to verify the JSON output.
       Write the implementation plan to `docs/plans/dag-ls-json-output-plan.md`.
       This task only writes the plan; do not implement any code.
 
@@ -143,7 +143,7 @@ tasks:
   | **Claude** | `mode: bypassPermissions` | `mode: auto` (a background classifier reviews and allows actions automatically; when it blocks one, the model adjusts on its own) |
   | **Codex** | `mode: yolo` (equivalent to the official `--dangerously-bypass-approvals-and-sandbox`, plus `--search`; network access is open) | `mode: approve-for-me` (that is, `--approve-for-me`: a workspace-write sandbox, with approval requests sent to Codex automatic review first; when one is denied, the model adjusts on its own); when each request needs manual approval, use `mode: "approvals_reviewer=user,ask-for-approval=on-request,sandbox=workspace-write,network_access=true"` |
 
-  - ⚠️ Full access skips the agent's permission checks: use it only for trusted tasks in controlled environments, and only after confirming the approval-handling policy with the user as described in "Settle these before writing".
+  - ⚠️ Full access skips the agent's normal permission checks: use it only for trusted tasks in controlled environments, and only after confirming the approval-handling policy with the user as described in "Settle these before writing". Avoid destructive delete commands such as `rm -f` in prompts or command templates, because agents may still block them with hardcoded safeguards even under full access; handle any necessary local cleanup by other means.
   - The Codex `workspace-write` sandbox blocks network access by default; with `approve-for-me`, the model can request to step outside the sandbox, and the request goes to automatic review. To open network access inside the sandbox directly, use the key-value combination `approvals_reviewer=auto_review,ask-for-approval=on-request,sandbox=workspace-write,network_access=true`.
   - If you confirm that the Claude model in use (Sonnet 4.6 / Opus 4.6 / Fable 5 or later is required) or the organization's settings do not support `auto`, use `mode: acceptEdits` instead (reads, file edits, and common filesystem commands need no approval; other commands ask for approval).
 - `model` / `effort`: fine-grained control over the model and reasoning effort; set them only when you really need to pin them.
@@ -161,6 +161,10 @@ tasks:
 
 ### Write prompts
 
+**Context, not control.** Treat the executing agent as a peer at least as capable as you are. State the problem clearly first, then supply the context it needs to exercise its own judgment, keeping verified facts distinct from assumptions still to be checked. The executing agent sees firsthand details you do not have while orchestrating, so let it choose the approach, revise assumptions, and reach deeper conclusions based on what it finds.
+
+Avoid turning your anticipated solution into a prescriptive checklist, such as dictating which file to start with or the exact order of steps to follow. That locks your unverified assumptions into the execution path and prevents the executing agent from using its own judgment on the ground.
+
 The recommended structure of a `prompt`:
 
 ```text
@@ -176,8 +180,8 @@ What results or effects to produce, and how to verify that they meet the require
 Constraints:
 Limits that must be followed; for example, do not change unrelated files, keep the tests passing, change only the specified directory.
 
-Required or recommended process (optional):
-If the user explicitly requires or recommends a process, add it here; otherwise leave this section out.
+Process (optional):
+Include concrete steps only when the user explicitly requires or recommends a process, or when that process has already been run and verified to work. Frame a user's recommendation as a suggestion rather than a mandate.
 ```
 
 The template above is shown in English; when you write an actual `prompt`, prefer the language the end user is working in.
@@ -187,9 +191,16 @@ Before writing a prompt, sort the user's input into two kinds:
 - **Writing instructions for you:** the rules, priorities, formats, trade-offs, or styles the user wants you to follow while writing the workflow. Understand what they are for and turn them into actions you take while writing, such as splitting tasks, setting dependencies, choosing fields, deciding what goes into the prompt, tightening the wording, or adjusting constraints.
 - **Task content for the executing agent:** the work the user wants the executing agent to actually do, the materials it should read, the files it should change, how it should verify, or what it should deliver. Put only this kind into `prompt`, plus anything else that genuinely helps the executing agent complete the task.
 
-Two more rules:
+Use the following criteria to decide what extra guidance to include:
+
+- **Pointers that save lookup time:** Worth calling out with key facts or file locations, even if they already live somewhere in the repository docs.
+- **Safeguards against oversight:** Calibrate against your own bar; highlight a pitfall only if you would likely miss it yourself when taking on the same task.
+- **Low-risk, easily inferred details:** Leave them out; an equally capable executing agent can work them out without being told.
+
+Also follow these rules when writing prompts:
 
 - You run flow control such as `submit`, `review`, and `pause` in the CLI yourself; `prompt` covers only what the task itself has to do.
+- Under `isolated-branches`, CodeDAG commits changes when a task is accepted and merges upstream results when downstream tasks start, so do not repeat commit or merge instructions in `prompt`. Under `shared-workspace`, follow the user's instructions for committing.
 - For analysis, research, or troubleshooting tasks that change no code, still require the agent to write its results to a file named in the prompt (with its path), because results given only as a reply in the conversation are visible to no one once the task ends.
 
 ## 3. Submit the workflow
@@ -197,6 +208,7 @@ Two more rules:
 1. **Make sure you are signed in:** as in step 2 of "Prepare the project".
 2. **Validate:** `cdg dag validate <workflow>`. Fix errors first; when there are warnings, understand them before deciding whether to continue.
 3. **Submit:** `cdg dag submit <workflow>`; when you continue despite warnings, add `-y`, because without an interactive terminal, leaving out `-y` can cancel the submission. When you submit, the CLI checks your credits, and the submission is refused when there are not enough; see "Credits and deductions" below. Done when: the command exits with code 0 and the workflow is queued.
+4. **Set up ongoing checks:** Immediately after a successful submission, and before replying to the user, register your first check-in using whatever scheduled wake-up or background monitoring your environment provides (such as a scheduled timer, cron job, or background watcher); see "Routine checks" under "4. Supervise and intervene" below for cadence, what to inspect, and how to handle issues. Avoid ending your turn with only a verbal promise to keep checking in, because without an active wake-up mechanism the session simply sits idle waiting for user input. If your environment does not support automatic wake-ups, tell the user clearly when to prompt you to check back. Done when: a check-in wake-up is actually scheduled, or the user has been clearly told when manual follow-up is needed.
 
 ### Credits and deductions
 
@@ -205,7 +217,7 @@ CodeDAG deducts credits only when a workflow starts running, so credits need att
 - **How credits are deducted:** Submitting only checks that there are enough credits and deducts nothing; when the workflow starts running, credits are deducted once for the tasks it will run this time, 1 credit per task; `recover` reuses the original deduction and deducts nothing again.
 - **What this means day to day:**
   - **Recover a stopped workflow first:** Prefer `recover` for a workflow that has stopped; avoid cancelling it and submitting it again, because that deducts credits for its tasks a second time.
-  - **Check proactively:** When the user asks about credits, or when you are deciding how many tasks to split the work into or whether to rerun something, check the remaining credits and the reset time with `cdg auth status`. After a successful submission, the output states how many credits this submission needs and how many remain; pass these on to the user when you report back.
+  - **Check proactively:** When the user asks about credits, or when you are deciding how many tasks to split the work into or whether to rerun something, check the remaining credits and the reset time with `cdg auth status`. After a successful submission, the output states how many credits this submission needs and how many remained when checked; pass these on to the user when you report back.
 - **When something goes wrong:**
   - **The submission is refused for lack of credits:** `cdg dag submit` exits with code 1 and the workflow is not queued. Retrying does not add credits, so pass the output on to the user and let the user decide how to continue. When the output includes `Your credits reset at <time>.`, the credits reset at that time, so you can wait until then to submit; with free or beta credits, the user can also subscribe at the URL in the output. When it does not, this credit pool has no next window, so the only ways forward are to subscribe following the guidance in the output or to manage the subscription on the Billing page.
   - **Stopped when the workflow starts running:** The workflow stays `on-hold` (`startup-gate-blocked`), and `cdg dag status` shows three lines: `Startup gate failure:`, `Details:`, and `Action:`. Follow the steps in `Action:`, which usually means dealing with the cause and then running `cdg dag recover <workflow>`. When a `Recover by: <time>` line follows `Action:`, recover before that time; after it, the workflow can only be submitted again, which deducts credits a second time.
@@ -216,13 +228,20 @@ CodeDAG deducts credits only when a workflow starts running, so credits need att
 
 You own the workflow and answer for it from submission until it enters `reviewed`: check on it proactively at the pace this section sets, and spot stalls, idle spinning, pending approvals, and usage limits promptly. Approvals raised by the agents inside tasks are also yours to handle: handle approvals and anomalies within the agreed authorization yourself (see "When an approval prompt appears during a run"), and escalate high-risk approvals, destructive operations, and decisions outside the agreement to the user.
 
-- **What to look at:** `cdg status` (equivalent to `cdg dag ls`) shows the global status board, `cdg dag status [workflow]` one workflow and its tasks, and `cdg task status <taskId> -w <workflow>` one task. For logs, use `cdg dag logs [workflow]` and `cdg task logs <taskId> -w <workflow>`, with `-n <lines>` to see only the last few lines.
-- To view or manually change a task's code, get the code location from these two commands: `cdg task status <taskId>` gives the task's workspace, task branch, and the commit before the task started (`Workspace`, `Branch`, `Base Commit`), and `cdg dag status` gives the integration workspace, the integration branch, and the workflow's starting commit; under `shared-workspace` there is only the execution directory.
-- Right after launch: check `status`, `dag status`, and `dag logs -n <lines>` frequently.
-- Once it runs steadily: check once every 5–10 minutes instead. Avoid polling more often, because it does not make tasks run any faster; it only disturbs the user and uses up context.
-- At every check, confirm actual progress rather than status alone: for each running task, see whether the latest output of `task logs` and the changes in its workspace (for example `git diff --stat`) keep growing. When the status is `working` but these have not changed for a long time, use the next item to decide whether the task is stuck. After each check, leave the user a one-line note on how far each task has actually got.
-- Be patient while waiting for node tasks. Avoid taking the intervention path before 10 consecutive minutes without a response, because a short period without new output does not mean a task is stuck, especially when it has dispatched subagents of its own.
-- To change a task's direction during a run, prefer entering its session with `cdg task view <taskId> -w <workflow>` and sending a prompt; exit after the exchange and go back to status and logs to confirm progress. When the conditions for view are not met, use the fallback in "Enter a task session".
+- **What to inspect and report:**
+  - **Check actual progress:** Do not rely on status alone. For each running task, verify that the latest `task logs` output and workspace changes (such as `git diff --stat`) keep growing; if a task stays `working` with no change for a long stretch, use the next rule to judge whether it is stalled.
+  - **Distinguish waiting from stalling:** Be patient with running tasks, and avoid intervening before 10 consecutive minutes without a response; a brief quiet stretch does not mean a task is stuck, especially when it has dispatched subagents of its own.
+  - **Share progress:** After each check-in, leave the user a one-line update on where each task actually stands.
+- **Check-in cadence:**
+  - **Right after launch:** Check in frequently on a short interval (such as every 2–3 minutes) using `status`, `dag status`, and `dag logs -n <lines>` to confirm that the first wave of tasks has moved cleanly into real work.
+  - **Once running steadily:** After confirming that the first wave is progressing normally, switch the check-in wake-up to every 5–10 minutes. Avoid polling more often, because it does not make tasks run any faster; it only disturbs the user and eats up context.
+  - **After completion:** Once the workflow enters `reviewed`, cancel the check-in timer or scheduled task registered for it so it does not keep firing.
+- **Where to look:**
+  - **Status and logs:** Use `cdg status` (equivalent to `cdg dag ls`) for the global status board, `cdg dag status [workflow]` for a single workflow and its tasks, and `cdg task status <taskId> -w <workflow>` for one task. For logs, use `cdg dag logs [workflow]` and `cdg task logs <taskId> -w <workflow>`, adding `-n <lines>` to view only the last few lines.
+  - **Code locations:** When you need to inspect or manually edit task code, use `cdg task status <taskId> -w <workflow>` for the task's workspace, task branch, and pre-task commit (`Workspace`, `Branch`, `Base Commit`), and `cdg dag status [workflow]` for the integration workspace, integration branch, and workflow starting commit. Under `shared-workspace`, there is only the execution directory.
+- **Handling issues and course correction:**
+  - **When an anomaly is confirmed:** As soon as you confirm a task problem (such as an immediate exit, an idle or empty run, or a host command block), run `cdg dag kill <workflow>` first to stop the workflow immediately, then investigate the cause and decide how to proceed.
+  - **Adjusting direction mid-run:** Prefer entering the task's session with `cdg task view <taskId> -w <workflow>` to send a prompt, then exit and return to status and logs to confirm progress. When `view` cannot be used, follow the fallback in "Enter a task session".
 
 ### Enter a task session
 

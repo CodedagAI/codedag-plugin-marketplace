@@ -17,7 +17,7 @@ The command is `cdg`; the full command name `codedag` is equivalent.
 
 <!-- codedag-compat:begin -->
 - Minimum CodeDAG CLI version: `0.1.0`
-- Verified CodeDAG CLI version: `0.1.1`
+- Verified CodeDAG CLI version: `0.1.2`
 <!-- codedag-compat:end -->
 
 Use this guide as written without checking the version first; deal with the version only in these cases:
@@ -161,47 +161,43 @@ tasks:
 
 ### Write prompts
 
-**Context, not control.** Treat the executing agent as a peer at least as capable as you are. State the problem clearly first, then supply the context it needs to exercise its own judgment, keeping verified facts distinct from assumptions still to be checked. The executing agent sees firsthand details you do not have while orchestrating, so let it choose the approach, revise assumptions, and reach deeper conclusions based on what it finds.
+#### Separate orchestration from execution
 
-Avoid turning your anticipated solution into a prescriptive checklist, such as dictating which file to start with or the exact order of steps to follow. That locks your unverified assumptions into the execution path and prevents the executing agent from using its own judgment on the ground.
+Before writing a workflow or shared context docs, split all information into two layers by reader. **Never put orchestration-layer information into execution-layer material (`prompt` or shared context docs read by tasks).**
 
-The recommended structure of a `prompt`:
+- **Orchestration layer:**
+  - **Act on it directly without putting it into task material:** Turn the user's instructions for writing the workflow (rules, formats, trade-offs) and orchestration decisions (task splits, dependencies, workflow-level exclusions, model assignments) directly into workflow structure, field choices, and length control. Run CLI flow control (`submit`, `review`, `pause`) yourself outside the task; keep none of these in task material.
+  - **Record for the orchestrator and the user:** Put issue IDs, phase context, workflow-level scope trade-offs, and task groupings in each task's `title` or YAML comments for status boards, branch names, and human tracking (the executing agent does not read these directly).
+- **Execution layer (`prompt` and shared context docs read by tasks):** Keep only what the executing agent actually needs to finish its own task, and write it by the rules below.
+
+#### Write execution-layer material
+
+**Core principle (Context, not control):** Treat the executing agent as a peer at least as capable as you are, working with deeper context on the ground. Write only the goals, constraints, and non-obvious context it cannot derive on its own from the working state; leave the rest to its judgment, and apply this principle to any case not listed below.
+
+**Forbidden:**
+
+- **Do not unilaterally prescribe execution paths, inquiry scope, or granular acceptance details:** Outside the explicitly allowed cases below, do not turn an orchestrator's anticipated solution into step-by-step instructions, do not fix a closed list of review, analysis, or verification items, do not pack unverified or granular assumptions into completion criteria, and do not list routine repository source files, functions, or tests from a shallow orchestration pass—doing so locks the executing agent into the orchestrator's limited view.
+- **Do not restate existing docs:** When project rules (such as `AGENTS.md`), upstream outputs, existing process docs, or shared context docs already state something clearly, give the path so the executing agent reads the source directly rather than summarizing or copying it.
+
+**By scenario:**
+
+- **When supplying background and pointers:** Keep verified facts separate from assumptions to check, and call out only expensive-to-find cross-repo paths, buried docs, hidden premises, or recommended skills.
+- **When deciding whether to add pitfall reminders:** Calibrate against your own bar; include a pitfall only if you would likely miss it yourself when taking on the same task, and omit low-risk details an equally capable agent can infer.
+- **When writing completion criteria:** Include only standards explicitly required by the user, hard criteria established by requirements or specs, and verification criteria proven in past runs; leave out unverified, unilaterally prescribed, or overly granular assumptions.
+- **When the user requires or suggests an execution path or inquiry scope:** Follow the user's intent in `prompt`—write explicit requirements as requirements, and frame suggestions as suggestions rather than mandates.
+- **When a recurring task already has a proven process from past runs:** If it is already documented, point to the doc path rather than restating it; if it is not yet documented, write the proven steps directly into `prompt`.
+- **When a task changes no code (analysis, research, troubleshooting, review):** Specify the output file path in `prompt` so the agent writes its findings to disk, because conversation-only replies are invisible once the task ends.
+- **When Git commits and merges apply:** Under `isolated-branches`, CodeDAG commits on task acceptance and merges upstream results when downstream tasks start—do not repeat commit or merge instructions in `prompt`. Under `shared-workspace`, state how to commit according to the user's instructions.
+
+**Recommended `prompt` structure** (prefer the language the end user is working in):
 
 ```text
-Goal:
-What to implement / analyze / fix / write.
-
-Context and background:
-The current repository, related modules, known assumptions, the documents and files to consult, and the recommended skills or tools.
-
-Completion criteria:
-What results or effects to produce, and how to verify that they meet the requirements.
-
-Constraints:
-Limits that must be followed; for example, do not change unrelated files, keep the tests passing, change only the specified directory.
-
-Process (optional):
-Include concrete steps only when the user explicitly requires or recommends a process, or when that process has already been run and verified to work. Frame a user's recommendation as a suggestion rather than a mandate.
+Goal: The problem to solve, deliverable to produce, or core judgment to make.
+Context and background: Facts, assumptions, and reference file paths needed for the task (check against the forbidden practices and scenario rules above).
+Completion criteria: Outputs and how to verify them (check against the forbidden practices and completion-criteria rules above).
+Constraints: Hard boundaries that must be followed.
+Process (optional): Fill in only when the user requires or suggests concrete steps, or an undocumented proven process applies (put user-specified inquiry scope under Goal or Constraints).
 ```
-
-The template above is shown in English; when you write an actual `prompt`, prefer the language the end user is working in.
-
-Before writing a prompt, sort the user's input into two kinds:
-
-- **Writing instructions for you:** the rules, priorities, formats, trade-offs, or styles the user wants you to follow while writing the workflow. Understand what they are for and turn them into actions you take while writing, such as splitting tasks, setting dependencies, choosing fields, deciding what goes into the prompt, tightening the wording, or adjusting constraints.
-- **Task content for the executing agent:** the work the user wants the executing agent to actually do, the materials it should read, the files it should change, how it should verify, or what it should deliver. Put only this kind into `prompt`, plus anything else that genuinely helps the executing agent complete the task.
-
-Use the following criteria to decide what extra guidance to include:
-
-- **Pointers that save lookup time:** Worth calling out with key facts or file locations, even if they already live somewhere in the repository docs.
-- **Safeguards against oversight:** Calibrate against your own bar; highlight a pitfall only if you would likely miss it yourself when taking on the same task.
-- **Low-risk, easily inferred details:** Leave them out; an equally capable executing agent can work them out without being told.
-
-Also follow these rules when writing prompts:
-
-- You run flow control such as `submit`, `review`, and `pause` in the CLI yourself; `prompt` covers only what the task itself has to do.
-- Under `isolated-branches`, CodeDAG commits changes when a task is accepted and merges upstream results when downstream tasks start, so do not repeat commit or merge instructions in `prompt`. Under `shared-workspace`, follow the user's instructions for committing.
-- For analysis, research, or troubleshooting tasks that change no code, still require the agent to write its results to a file named in the prompt (with its path), because results given only as a reply in the conversation are visible to no one once the task ends.
 
 ## 3. Submit the workflow
 

@@ -2,11 +2,15 @@
 
 **CodeDAG Guide 插件（`codedag@codedag`）让 Claude Code 与 Codex 会用 [CodeDAG](https://codedag.com/zh)，也是这个插件市场目前收录的唯一一个。**
 
-[安装](#安装并开始使用) · [官网](https://codedag.com/zh) · [文档](https://codedag.com/zh/docs) · [CodeDAG 仓库](https://github.com/CodedagAI/codedag-home) · [English](./README.md) · 简体中文 · [日本語](./README.ja.md)
+[安装](#安装并开始使用) · [官网](https://codedag.com/zh) · [文档](https://codedag.com/zh/docs) · [CodeDAG 仓库](https://github.com/CodedagAI/codedag-home) · [讨论区](https://github.com/CodedagAI/codedag-home/discussions) · [English](./README.md) · 简体中文 · [日本語](./README.ja.md)
 
 直接使用编程 Agent 时，工作是一轮一轮推进的：你交代一件事，等它做完，检查结果，再交代下一件；你一离开，所有会话都停下。有了 CodeDAG 和这个插件，你只要把所有要做成的事一次交代给 Claude Code 或 Codex，它就会把原本要你一轮一轮交代的工作拆成一个个任务，写成 CodeDAG 工作流并提交。CodeDAG 按依赖顺序执行这些任务，每个任务都开一个全新的 Agent 会话，在自己的分支上进行，完成后结果自动合并，遇到冲突也会自动解决。与此同时，和你对话的 Agent 替你查看进度，所有任务做完后向你汇报。
 
 如果你已经在用 CodeDAG，但还没有安装插件，装上之后，你就不必再自己写工作流文件、运行 `cdg` 命令。Agent 会把写好的工作流先给你看，校验后提交，再替你盯着执行：在你约定的范围内应答审批，推进审核，最后告诉你每个任务做了什么、结果在哪里。
+
+https://github.com/user-attachments/assets/03394f2a-3e71-4fb9-8e34-27376820850a
+
+*90 秒演示：CodeDAG 在本地编排 Claude Code 与 Codex 跨夜并行推进 25 项任务并自动合流。*
 
 ## 看一个例子
 
@@ -181,7 +185,7 @@ codex plugin remove codedag@codedag
 
 ## 反馈
 
-插件或 CodeDAG 的问题，请在 [CodeDAG 仓库提 Issue](https://github.com/CodedagAI/codedag-home/issues/new/choose)。不便公开讨论的问题，请发邮件到 hi@codedag.com。报告安全漏洞请见 [SECURITY.md](https://github.com/CodedagAI/codedag-home/blob/main/SECURITY.md)。
+使用插件或 CodeDAG 遇到问题、有功能建议，请在 [CodeDAG 仓库提 Issue](https://github.com/CodedagAI/codedag-home/issues/new/choose)。一般使用问答、经验交流与开放讨论，欢迎前往 [GitHub Discussions](https://github.com/CodedagAI/codedag-home/discussions)。不便公开讨论的问题，请发邮件到 hi@codedag.com。报告安全漏洞请见 [SECURITY.md](https://github.com/CodedagAI/codedag-home/blob/main/SECURITY.md)。
 
 ## 许可
 

@@ -2,11 +2,15 @@
 
 **CodeDAG Guide プラグイン（`codedag@codedag`）は、Claude Code と Codex が [CodeDAG](https://codedag.com/ja) を使えるようにします。このマーケットプレイスに現在収録されている唯一のプラグインです。**
 
-[インストール](#インストールして使い始める) · [ウェブサイト](https://codedag.com/ja) · [ドキュメント](https://codedag.com/ja/docs) · [CodeDAG リポジトリ](https://github.com/CodedagAI/codedag-home) · [English](./README.md) · [简体中文](./README.zh.md) · 日本語
+[インストール](#インストールして使い始める) · [ウェブサイト](https://codedag.com/ja) · [ドキュメント](https://codedag.com/ja/docs) · [CodeDAG リポジトリ](https://github.com/CodedagAI/codedag-home) · [ディスカッション](https://github.com/CodedagAI/codedag-home/discussions) · [English](./README.md) · [简体中文](./README.zh.md) · 日本語
 
 コーディングエージェントをそのまま使うと、作業は一往復ずつ進みます。1 つ頼んで終わるのを待ち、結果を確認してから次を頼む、の繰り返しです。席を外せば、どのセッションも止まります。CodeDAG とこのプラグインがあれば、やりたいことをすべて一度に Claude Code や Codex に伝えるだけで済みます。これまで一往復ずつ頼んでいた作業を、エージェントがタスクに分け、CodeDAG のワークフローに書いて投入します。CodeDAG はタスクを依存関係の順に実行し、各タスクは新しいエージェントセッションで、専用のブランチ上で進みます。終わったタスクの結果は自動でマージされ、コンフリクトが起きても自動で解決されます。その間、あなたとやり取りしているエージェントが進捗を確認し、すべてのタスクが終わったら結果を報告します。
 
 CodeDAG はすでに使っているものの、プラグインはまだという方は、プラグインを入れれば、ワークフローファイルの作成も `cdg` コマンドの実行も自分でする必要がなくなります。エージェントがまずワークフローを書いて見せ、検証してから投入し、実行を見守ります。あらかじめ取り決めた範囲で許可リクエストに応答し、レビューを進め、最後に各タスクが何をしたか、結果がどこにあるかを伝えます。
+
+https://github.com/user-attachments/assets/8baf5468-5066-42b0-812a-2ea19e907ddd
+
+*90 秒デモ：Claude Code と Codex が 5 本の開発ライン・25 タスクを夜間並列で進めるワークフローの紹介。*
 
 ## 動作の例
 
@@ -60,7 +64,7 @@ flowchart LR
 
 1. **Claude Code か Codex がインストールされていること：** CodeDAG が現在サポートしているのは、この 2 つのエージェントだけです。
 2. **CodeDAG CLI がインストールされていること：** `cdg --version` を実行してバージョン番号が表示されれば、インストール済みです。インストールされていない場合は、[インストールとログイン](https://codedag.com/ja/docs/get-started/installation)の手順でインストールします。
-3. **CodeDAG にログインしていること：** `cdg auth status --local` を実行して、`Signed in` で始まる行が表示されれば（終了コードは 0）ログイン済みです。ログインしていない場合は `cdg auth login` を実行します。ブラウザーでログインページが開くので、Google アカウントでログインしてください。初めてログインしたときに CodeDAG アカウントも作成されます。コマンドはログインが終わるまで待ちます。CodeDAG は現在プライベートベータで、ログインには招待が必要です。招待はメールで順次お送りします。[ウェイトリストに登録](https://codedag.com/ja/waitlist?source=plugin-readme)して、招待をお待ちください。
+3. **CodeDAG にログインしていること：** `cdg auth status --local` を実行して、`Signed in` で始まる行が表示されれば（終了コードは 0）ログイン済みです。ログインしていない場合は `cdg auth login` を実行します。ブラウザーでログインページが開くので、Google アカウントでログインしてください。初めてログインしたときに CodeDAG アカウントも作成されます。コマンドはログインが終わるまで待ちます。CodeDAG は現在招待制ベータで、ログインには招待が必要です。招待はメールで順次お送りします。[ウェイトリストに登録](https://codedag.com/ja/waitlist?source=plugin-readme)して、招待をお待ちください。
 
 ### 2. プラグインをインストールする（3 つの方法から 1 つを選ぶ）
 
@@ -181,7 +185,7 @@ marketplace ごと削除するには、`claude plugin marketplace remove codedag
 
 ## フィードバック
 
-プラグインや CodeDAG の問題は、[CodeDAG リポジトリの Issue](https://github.com/CodedagAI/codedag-home/issues/new/choose) で報告してください。公開の場で話せない問題は、hi@codedag.com までメールでご連絡ください。セキュリティ上の脆弱性の報告については [SECURITY.md](https://github.com/CodedagAI/codedag-home/blob/main/SECURITY.md) をご覧ください。
+プラグインや CodeDAG に関する不具合報告や機能提案は、[CodeDAG リポジトリの Issue](https://github.com/CodedagAI/codedag-home/issues/new/choose) でお知らせください。一般的な質問や使い方の共有、意見交換には [GitHub Discussions](https://github.com/CodedagAI/codedag-home/discussions) もご利用いただけます。公開の場で話せない問題は、hi@codedag.com までメールでご連絡ください。セキュリティ上の脆弱性の報告については [SECURITY.md](https://github.com/CodedagAI/codedag-home/blob/main/SECURITY.md) をご覧ください。
 
 ## ライセンス
 

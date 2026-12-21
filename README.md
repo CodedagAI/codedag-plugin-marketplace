@@ -2,11 +2,15 @@
 
 **The CodeDAG Guide plugin (`codedag@codedag`) teaches Claude Code and Codex to use [CodeDAG](https://codedag.com). It's also the only plugin in this marketplace so far.**
 
-[Install](#install-and-get-started) · [Website](https://codedag.com) · [Docs](https://codedag.com/docs) · [CodeDAG repository](https://github.com/CodedagAI/codedag-home) · English · [简体中文](./README.zh.md) · [日本語](./README.ja.md)
+[Install](#install-and-get-started) · [Website](https://codedag.com) · [Docs](https://codedag.com/docs) · [CodeDAG repository](https://github.com/CodedagAI/codedag-home) · [Discussions](https://github.com/CodedagAI/codedag-home/discussions) · English · [简体中文](./README.zh.md) · [日本語](./README.ja.md)
 
 On its own, a coding agent works one request at a time: you ask for something, wait for it to finish, check the result, then ask for the next thing. Step away, and every session sits idle. With CodeDAG and this plugin, you hand Claude Code or Codex everything you want done in one go. Your agent breaks it into tasks, the pieces of work you'd otherwise hand over one request at a time, writes them up as a CodeDAG workflow, and submits it. CodeDAG runs the tasks in dependency order, each in a fresh agent session on its own branch. As each task finishes, CodeDAG merges its results and resolves any conflicts automatically. Meanwhile, the agent you're talking to checks on progress and reports back when all the tasks are done.
 
 Already using CodeDAG without the plugin? Install it, and you no longer have to write workflow files or run `cdg` commands yourself. Your agent writes the workflow, shows it to you, then validates and submits it. After that, it watches the run for you: it responds to approval requests within the limits you set, keeps reviews moving, and when everything's done, tells you what each task did and where to find the results.
+
+https://github.com/user-attachments/assets/8baf5468-5066-42b0-812a-2ea19e907ddd
+
+*90-second demo: Claude Code and Codex running 25 tasks across 5 parallel workstreams overnight.*
 
 ## See it in action
 
@@ -60,7 +64,7 @@ You can also leave these to your agent: skip to [Option 1](#option-1-let-your-ag
 
 1. **Claude Code or Codex is installed:** CodeDAG currently supports only these two agents.
 2. **The CodeDAG CLI is installed:** `cdg --version` should print a version number. If it doesn't, follow [Installation and Sign-In](https://codedag.com/docs/get-started/installation).
-3. **You're signed in to CodeDAG:** `cdg auth status --local` should print a line starting with `Signed in` (exit code 0). If not, run `cdg auth login`: it opens a sign-in page in your browser, where you sign in with Google, and waits until you're done. Your CodeDAG account is created the first time you sign in. CodeDAG is in private beta, so you need an invite to sign in. Invites go out by email in batches; [join the waitlist](https://codedag.com/waitlist?source=plugin-readme) to get one.
+3. **You're signed in to CodeDAG:** `cdg auth status --local` should print a line starting with `Signed in` (exit code 0). If not, run `cdg auth login`: it opens a sign-in page in your browser, where you sign in with Google, and waits until you're done. Your CodeDAG account is created the first time you sign in. CodeDAG is in invite-only beta, so you need an invite to sign in. Invites go out by email in batches; [join the waitlist](https://codedag.com/waitlist?source=plugin-readme) to get one.
 
 ### 2. Install the plugin (pick one of three options)
 
@@ -181,7 +185,7 @@ Building a plugin that works with CodeDAG? This marketplace isn't accepting subm
 
 ## Feedback
 
-Report problems with the plugin or CodeDAG by [opening an issue](https://github.com/CodedagAI/codedag-home/issues/new/choose) in the CodeDAG repository. For anything you'd rather not discuss in public, email hi@codedag.com. To report a security vulnerability, see [SECURITY.md](https://github.com/CodedagAI/codedag-home/blob/main/SECURITY.md).
+Report bugs or suggest features for the plugin or CodeDAG by [opening an issue](https://github.com/CodedagAI/codedag-home/issues/new/choose) in the CodeDAG repository. For general questions, workflow tips, and ideas, join [GitHub Discussions](https://github.com/CodedagAI/codedag-home/discussions). For anything you'd rather not discuss in public, email hi@codedag.com. To report a security vulnerability, see [SECURITY.md](https://github.com/CodedagAI/codedag-home/blob/main/SECURITY.md).
 
 ## License
 

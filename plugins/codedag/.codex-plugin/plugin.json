@@ -1,6 +1,6 @@
 {
   "name": "codedag",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Teaches your agent the essentials of using CodeDAG, such as writing and submitting workflows, supervising their runs, and reviewing the results.",
   "skills": "./skills/",
   "interface": {

@@ -17,7 +17,7 @@ description: 当用户提到 CodeDAG 或工作流，或者交代的复杂任务�
 
 <!-- codedag-compat:begin -->
 - 最低 CodeDAG CLI 版本：`0.1.0`
-- 已核对的 CodeDAG CLI 版本：`0.1.2`
+- 已核对的 CodeDAG CLI 版本：`0.1.3`
 <!-- codedag-compat:end -->
 
 平时直接按本文使用，不必事先查版本；遇到下列情况时再处理：
@@ -156,7 +156,7 @@ tasks:
 - `dagAutoAccepted`：工作流自动接受规则，默认值为 `done`。需要在每个工作流完成后，手动 `review` 才推进下游工作流时，设置为 `none`。
 - `taskAutoAccepted`：工作流级任务自动接受默认值，默认值为 `always`。相当于为工作流中的每个任务设置了 `autoAccepted`，可被任务自身的 `autoAccepted` 字段覆盖。
 - `baseRef`：显式指定本轮 DAG 的 Git 基线。默认值为当前集成工作区的 `HEAD`，表示以本轮 DAG 启动时当前检出的提交点作为基线。
-- `mergeConflictAgent`：指定自动处理合并冲突时使用的 Agent 配置（`agent` 必填，`mode` / `model` 选填）。默认值为空：任务级自动合并使用当前任务自己的 `agent` 与 `model`，DAG 级发布冲突处理使用提交时项目设置中的默认 Agent。冲突会话无人可应答审批，`mode` 只取 `mergeConflictAgent.mode`，没写时以完全授权档 `yolo` 运行（Claude Code 要求这台电脑已接受完全授权警告）；需要更低权限时显式写 `mode`，但会话一旦弹出审批就会卡住。
+- `mergeConflictAgent`：指定自动处理合并冲突时使用的 Agent 配置（`agent` 必填，`mode` / `model` / `effort` 选填；`effort` 仅适用于 CodeDAG CLI `0.1.3` 及以上，更早的版本不支持）。默认值为空：任务级自动合并使用当前任务自己的 `agent`、`model` 与 `effort`，DAG 级发布冲突处理使用提交时项目设置中的默认 Agent。冲突会话无人可应答审批，`mode` 只取 `mergeConflictAgent.mode`，没写时以完全授权档 `yolo` 运行（Claude Code 要求这台电脑已接受完全授权警告）；需要更低权限时显式写 `mode`，但会话一旦弹出审批就会卡住。
 - `excludeWorkspaces`：排除本轮不参与调度的工作区。默认值为空列表，表示当前项目所有已注册工作区都可参与本轮调度。
 
 ### 写 prompt
@@ -198,6 +198,10 @@ tasks:
 约束：必须遵守的硬性边界。
 处理流程（可选）：仅在用户要求或建议具体步骤，或已有未成文的已验证步骤时填写（用户指定的排查范围写入“目标”或“约束”）。
 ```
+
+### 提交前核查
+
+工作流文件（含共享背景文档）写完后，派一个全新的只读 subagent 对照“2. 编写工作流”的全部要求逐项核查并反馈未满足之处，全部修正后再提交（环境不支持 subagent 时自行逐项复查）。
 
 ## 3. 提交工作流
 

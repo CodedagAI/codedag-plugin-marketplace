@@ -17,7 +17,7 @@ The command is `cdg`; the full command name `codedag` is equivalent.
 
 <!-- codedag-compat:begin -->
 - Minimum CodeDAG CLI version: `0.1.0`
-- Verified CodeDAG CLI version: `0.1.2`
+- Verified CodeDAG CLI version: `0.1.3`
 <!-- codedag-compat:end -->
 
 Use this guide as written without checking the version first; deal with the version only in these cases:
@@ -156,7 +156,7 @@ tasks:
 - `dagAutoAccepted`: the workflow's auto-accept rule; the default is `done`. Set it to `none` when each workflow must be reviewed manually before downstream workflows proceed.
 - `taskAutoAccepted`: the workflow-level default for task auto-accept; the default is `always`. It is equivalent to setting `autoAccepted` on every task in the workflow, and a task's own `autoAccepted` overrides it.
 - `baseRef`: explicitly sets the Git baseline of this workflow run. The default is the `HEAD` of the current integration workspace, meaning the commit checked out when the workflow run starts becomes the baseline.
-- `mergeConflictAgent`: the agent configuration used to resolve merge conflicts automatically (`agent` is required; `mode` / `model` are optional). The default is empty: task-level automatic merges use the task's own `agent` and `model`, and workflow-level publish conflict handling uses the default agent from the project settings at submission time. Nobody can respond to approvals in a conflict session, so its `mode` comes only from `mergeConflictAgent.mode`; when that is not set, the session runs at the full-access level `yolo` (Claude Code requires the full-access warning to have been accepted on this machine). Set `mode` explicitly when lower permissions are needed, but the session gets stuck as soon as it shows an approval prompt.
+- `mergeConflictAgent`: the agent configuration used to resolve merge conflicts automatically (`agent` is required; `mode` / `model` / `effort` are optional; `effort` requires CodeDAG CLI `0.1.3` or later and is not supported in earlier versions). The default is empty: task-level automatic merges use the task's own `agent`, `model`, and `effort`, and workflow-level publish conflict handling uses the default agent from the project settings at submission time. Nobody can respond to approvals in a conflict session, so its `mode` comes only from `mergeConflictAgent.mode`; when that is not set, the session runs at the full-access level `yolo` (Claude Code requires the full-access warning to have been accepted on this machine). Set `mode` explicitly when lower permissions are needed, but the session gets stuck as soon as it shows an approval prompt.
 - `excludeWorkspaces`: excludes workspaces from scheduling in this run. The default is an empty list, meaning every registered workspace of the project can be scheduled in this run.
 
 ### Write prompts
@@ -198,6 +198,10 @@ Completion criteria: Outputs and how to verify them (check against the forbidden
 Constraints: Hard boundaries that must be followed.
 Process (optional): Fill in only when the user requires or suggests concrete steps, or an undocumented proven process applies (put user-specified inquiry scope under Goal or Constraints).
 ```
+
+### Check before submitting
+
+After writing the workflow file (and any shared context docs), dispatch a fresh read-only subagent to check them against every requirement in "2. Write the workflow" and report any gaps, then fix all reported issues before submitting (if subagents are unavailable, review them yourself).
 
 ## 3. Submit the workflow
 
